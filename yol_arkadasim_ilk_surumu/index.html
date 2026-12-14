@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yol Arkadaşım">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Yol Arkadaşım</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101827; --panel:#1b293b; --accent:#55d6be; --muted:#aab7c8; }
+    * { box-sizing:border-box }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:linear-gradient(160deg,#101827,#172c3d); color:#f7fafc; min-height:100vh; padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+    header { padding:22px 4px 14px; }
+    .eyebrow { color:var(--accent); font-size:12px; letter-spacing:2px; font-weight:700; }
+    h1 { margin:5px 0; font-size:29px; }
+    .sub { color:var(--muted); font-size:14px; }
+    .status { background:#1b293b; border:1px solid #34465b; padding:12px 14px; border-radius:16px; margin:12px 0 18px; display:flex; gap:10px; align-items:center; }
+    .dot { width:9px;height:9px;border-radius:50%;background:#f6c85f; box-shadow:0 0 12px #f6c85f; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    button, .tile { border:1px solid #34465b; background:var(--panel); color:white; border-radius:18px; padding:17px 14px; text-align:left; min-height:112px; font:inherit; cursor:pointer; }
+    button:active { transform:scale(.98); }
+    .emoji { font-size:27px; display:block; margin-bottom:9px; }
+    .tile b { display:block; font-size:15px; }
+    .tile small { color:var(--muted); display:block; margin-top:4px; }
+    section { margin-top:22px; }
+    h2 { font-size:17px; margin:0 0 10px; }
+    .wide { width:100%; min-height:auto; display:flex; align-items:center; gap:12px; }
+    .wide .emoji { margin:0; }
+    input { width:100%; padding:14px; border-radius:13px; border:1px solid #40536a; background:#0d1724; color:white; font-size:16px; }
+    .searchrow { display:flex; gap:8px; }
+    .searchrow button { min-height:auto; padding:0 16px; background:var(--accent); color:#09201d; font-weight:700; }
+    footer { color:#8292a6; font-size:11px; text-align:center; padding:24px 0 16px; }
+    #notice { color:var(--muted); font-size:13px; line-height:1.45; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">YOL ARKADAŞIN</div>
+    <h1>Yol Arkadaşım 🚘</h1>
+    <div class="sub">Yolculuğun için sade ve akıllı başlangıç ekranı</div>
+  </header>
+  <div class="status"><span class="dot"></span><span id="connection">Bağlantı durumu kontrol ediliyor…</span></div>
+
+  <section>
+    <h2>Hızlı erişim</h2>
+    <div class="grid">
+      <button class="tile" onclick="openMap('https://www.google.com/maps')"><span class="emoji">🗺️</span><b>Google Haritalar</b><small>Navigasyonu aç</small></button>
+      <button class="tile" onclick="openMap('https://maps.apple.com')"><span class="emoji">🧭</span><b>Apple Haritalar</b><small>Apple navigasyon</small></button>
+      <button class="tile" onclick="openMap('https://yandex.com.tr/maps')"><span class="emoji">📍</span><b>Yandex Harita</b><small>Alternatif rota</small></button>
+      <button class="tile" onclick="voiceAssistant()"><span class="emoji">🎙️</span><b>Sesli asistan</b><small>Dokun ve konuş</small></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>İnternette ara</h2>
+    <div class="searchrow">
+      <input id="query" placeholder="Aramak istediğin şeyi yaz…" autocomplete="off">
+      <button onclick="searchWeb()">Ara</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Yolculuk araçları</h2>
+    <div class="grid">
+      <button class="tile" onclick="openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+akaryak%C4%B1t+istasyonlar%C4%B1')"><span class="emoji">⛽</span><b>Akaryakıt</b><small>Yakındaki istasyonları ara</small></button>
+      <button class="tile" onclick="openMap('https://www.google.com/search?q=yak%C4%B1n%C4%B1mdaki+otoparklar')"><span class="emoji">🅿️</span><b>Otopark</b><small>Yakındaki otoparkları ara</small></button>
+    </div>
+    <div id="notice">Not: Bu ilk prototiptir. CarPlay uygulaması değildir; CarPlay ekranında görünmeyi, ekran yansıtmayı veya sürüş sırasında video oynatmayı sağlamaz. Sesli komut desteği tarayıcı ve iPhone izinlerine bağlıdır.</div>
+  </section>
+  <footer>YOL ARKADAŞIM • İlk prototip</footer>
+
+<script>
+  const connection = document.getElementById('connection');
+  function updateConnection() {
+    connection.textContent = navigator.onLine ? 'İnternet bağlantısı var' : 'Çevrimdışısın';
+  }
+  window.addEventListener('online', updateConnection);
+  window.addEventListener('offline', updateConnection);
+  updateConnection();
+
+  function openMap(url) { window.open(url, '_blank', 'noopener'); }
+  function searchWeb() {
+    const q = document.getElementById('query').value.trim();
+    if (q) openMap('https://www.google.com/search?q=' + encodeURIComponent(q));
+  }
+  function voiceAssistant() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      document.getElementById('notice').textContent = 'Bu tarayıcı ses tanımayı desteklemiyor. iPhone’da Safari ile tekrar deneyebilirsin.';
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'tr-TR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript;
+      document.getElementById('query').value = spoken;
+      document.getElementById('notice').textContent = 'Algılanan komut: ' + spoken + '. Aramak için Ara düğmesine dokun.';
+    };
+    recognition.onerror = () => {
+      document.getElementById('notice').textContent = 'Ses tanıma kullanılamadı. Mikrofon iznini ve internet bağlantısını kontrol et.';
+    };
+    recognition.start();
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+</script>
+</body>
+</html>
